@@ -10,7 +10,7 @@
     --background:#F3F3F1; --foreground:#111110;
     --card:#FFFFFF; --card-2:#FAFAF9;
     --border:rgba(17,17,16,0.11); --border-strong:rgba(17,17,16,0.22);
-    --muted:#E8E8E6; --muted-foreground:#6E6E6B;
+    --muted:#E8E8E6; --muted-foreground:#5F5F5C;
     --primary:#111110; --primary-foreground:#FDFDFC;
     --glass-bg:rgba(255,255,255,0.72); --glass-border:rgba(255,255,255,0.55);
     --shadow-sm:0 1px 2px rgba(17,17,16,.04), 0 8px 18px -12px rgba(17,17,16,.14);
@@ -21,7 +21,8 @@
        a smooth decelerate for anything appearing/moving on its own,
        and a gentle overshoot for things that should feel "arrived at"
        (sheets, toasts) rather than just stopped. */
-    --ease-out-smooth:cubic-bezier(.22,1,.36,1);
+    --ease-out-smooth:cubic-bezier(.23,1,.32,1);
+    --ease-drawer:cubic-bezier(.32,.72,0,1);
     --ease-spring:cubic-bezier(.34,1.56,.64,1);
   }
   @media (prefers-color-scheme: dark){
@@ -72,12 +73,12 @@
   .t-display{ font-size:26px; font-weight:700; letter-spacing:-0.022em; line-height:1.15; }
   .t-title{ font-size:17px; font-weight:650; letter-spacing:-0.012em; line-height:1.2; }
   .t-body{ font-size:14px; letter-spacing:0; line-height:1.5; }
-  .t-label{ font-size:11px; font-weight:600; letter-spacing:0.06em; line-height:1.3; text-transform:uppercase; color:var(--muted-foreground); }
+  .t-label{ font-size:12px; font-weight:600; letter-spacing:0.06em; line-height:1.3; text-transform:uppercase; color:var(--muted-foreground); }
 
-  button:not(:disabled):active{ transform:scale(.96); }
-  .press-lg:not(:disabled):active{ transform:scale(.98); }
+  button:not(:disabled):active{ transform:scale(.97); }
+  .proj-card-btn:not(:disabled):active, .item-row:not(:disabled):active{ transform:scale(.99); }
   button{ transition:transform .12s cubic-bezier(.2,.8,.2,1), background-color .18s var(--ease-out-smooth), border-color .18s var(--ease-out-smooth), color .18s var(--ease-out-smooth); }
-  button:focus-visible, input:focus-visible, textarea:focus-visible{ outline:2px solid var(--foreground); outline-offset:2px; border-radius:6px; }
+  button:focus-visible{ outline:2px solid var(--foreground); outline-offset:2px; border-radius:6px; }
 
   .glass{
     background:var(--glass-bg); -webkit-backdrop-filter:blur(20px) saturate(160%); backdrop-filter:blur(20px) saturate(160%);
@@ -99,12 +100,11 @@
   @keyframes fadeIn{ from{opacity:0} to{opacity:1} }
   @keyframes sheetUpMobile{ from{ transform:translateY(100%) } to{ transform:translateY(0) } }
   @keyframes sheetInDesktop{ from{ opacity:0; transform:translateY(14px) scale(.98) } to{ opacity:1; transform:translateY(0) scale(1) } }
-  @keyframes menuIn{ from{ opacity:0; transform:scale(.92) translateY(-4px) } to{ opacity:1; transform:scale(1) translateY(0) } }
+  @keyframes menuIn{ from{ opacity:0; transform:scale(.95) } to{ opacity:1; transform:scale(1) translateY(0) } }
   @keyframes menuOut{ to{ opacity:0; transform:scale(.94) translateY(-3px) } }
   @keyframes toastIn{ from{ opacity:0; transform:translate(-50%,10px) } to{ opacity:1; transform:translate(-50%,0) } }
   @keyframes toastOut{ to{ opacity:0; transform:translate(-50%,8px) } }
-  .page-in{ animation:fadeUp .32s var(--ease-out-smooth) backwards; }
-  .stagger{ animation:fadeUp .36s var(--ease-out-smooth) backwards; }
+  .page-in{ animation:fadeIn .15s var(--ease-out-smooth) backwards; }
 
   @media (prefers-reduced-motion: reduce){
     *, *::before, *::after{ animation-duration:.001ms !important; transition-duration:.001ms !important; scroll-behavior:auto !important; }
@@ -121,6 +121,11 @@
   }
 
   /* ── App shell ────────────────────────────── */
+  .saving{ position:fixed; inset:0; z-index:70; display:flex; align-items:flex-start; justify-content:center; padding-top:calc(12px + env(safe-area-inset-top,0px)); cursor:progress; }
+  .saving span, .status{ background:var(--primary); color:var(--primary-foreground); border-radius:999px; padding:8px 16px; font-size:12.5px; font-weight:600; box-shadow:var(--shadow-md); }
+  .status{ position:fixed; z-index:65; left:50%; transform:translateX(-50%); bottom:calc(20px + env(safe-area-inset-bottom,0px)); width:max-content; max-width:calc(100% - 32px); }
+
+  /* ── App shell ── */
   .app-shell{ display:flex; min-height:100vh; }
   .sidebar{ width:258px; flex-shrink:0; display:flex; flex-direction:column; padding:18px 14px 16px;
     border-right:1px solid var(--border); background:var(--card-2); position:sticky; top:0; align-self:flex-start;
@@ -165,7 +170,6 @@
     .chip-link:not(:disabled):hover{ background:var(--border-strong); color:var(--foreground); }
     .proj-chip:not(:disabled):hover{ background:var(--border-strong); }
   }
-  .proj-card:active, .stat-card:active{ transform:scale(.985); }
   .proj-card-btn{ display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; gap:var(--sp-3); width:100%; text-align:left; padding:var(--sp-4); min-height:140px; }
   .proj-glyph{ width:40px; height:40px; border-radius:var(--r-sm); display:flex; align-items:center; justify-content:center; background:var(--muted); color:var(--foreground); flex-shrink:0; }
   .stat-card-btn{ display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:var(--sp-4); }
@@ -181,7 +185,7 @@
   .btn-primary:disabled{ opacity:.4; }
   .btn-ghost{ border-radius:var(--r-md); padding:10px 14px; font-weight:600; font-size:13px; color:var(--muted-foreground); }
   .field{ width:100%; background:var(--muted); border:1px solid transparent; border-radius:var(--r-md); padding:12px 14px; font-size:14px; outline:none; appearance:none; -webkit-appearance:none; }
-  .field:focus{ border-color:var(--border-strong); background:var(--card); }
+  .field:focus{ border-color:var(--foreground); background:var(--card); }
   select.field{ cursor:pointer; }
   /* iOS Safari zooms the whole page in on focus of any input under
      16px — keeping fields at 16px here (only where it matters, on
@@ -203,7 +207,7 @@
   .topbar2-right{ display:flex; align-items:center; gap:10px; flex-shrink:0; }
 
   /* ── Kebab menu popover ───────────────────── */
-  .menu-pop{ position:absolute; top:48px; right:10px; background:var(--card); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow-md); min-width:152px; padding:6px; z-index:30; transform-origin:top right; animation:menuIn .18s var(--ease-spring); }
+  .menu-pop{ position:absolute; top:48px; right:10px; background:var(--card); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow-md); min-width:152px; padding:6px; z-index:30; transform-origin:top right; animation:menuIn .15s var(--ease-out-smooth); }
   .menu-pop.closing{ animation:menuOut .12s var(--ease-out-smooth) forwards; }
   .menu-item{ display:flex; align-items:center; gap:9px; width:100%; padding:8px 10px; border-radius:8px; font-size:13px; font-weight:500; text-align:left; }
   .menu-sep{ height:1px; background:var(--border); margin:5px 4px; }
@@ -215,7 +219,7 @@
   .chip-link.active-chip{ background:var(--primary); color:var(--primary-foreground); }
   .chip-row{ display:flex; gap:8px; overflow-x:auto; padding:2px 2px 6px; margin-bottom:2px; scrollbar-width:none; }
   .chip-row::-webkit-scrollbar{ display:none; }
-  .info-chip{ display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:999px; background:var(--muted); font-size:10.5px; font-weight:700; color:var(--muted-foreground); flex-shrink:0; }
+  .info-chip{ display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:999px; background:var(--muted); font-size:11px; font-weight:600; color:var(--muted-foreground); flex-shrink:0; }
   .info-chip.due-urgent{ background:var(--primary); color:var(--primary-foreground); }
   .badge-row{ display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin-top:6px; width:100%; }
   .card-share-btn{ position:absolute; top:10px; right:10px; width:30px; height:30px; border-radius:50%; background:var(--card); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; opacity:0; transition:opacity .18s var(--ease-out-smooth), background-color .18s var(--ease-out-smooth), border-color .18s var(--ease-out-smooth); }
@@ -255,22 +259,26 @@
 
   /* ── Sheet ─────────────────────────────────── */
   .sheet-backdrop{ position:fixed; inset:0; z-index:50; background:rgba(10,10,9,0.35); animation:fadeIn .22s ease-out; display:flex; align-items:flex-end; justify-content:center; }
-  .sheet{ background:var(--card); width:100%; max-width:480px; border-radius:var(--r-xl) var(--r-xl) 0 0; box-shadow:0 -20px 60px rgba(0,0,0,.28); max-height:88vh; display:flex; flex-direction:column; animation:sheetUpMobile .34s var(--ease-spring); touch-action:none; }
+  .sheet{ background:var(--card); width:100%; max-width:480px; border-radius:var(--r-xl) var(--r-xl) 0 0; box-shadow:0 -20px 60px rgba(0,0,0,.28); max-height:88vh; display:flex; flex-direction:column; animation:sheetUpMobile .28s var(--ease-drawer); touch-action:none; }
   .sheet-handle{ width:36px; height:5px; border-radius:99px; background:var(--border-strong); margin:10px auto 2px; flex-shrink:0; }
   .sheet-head{ display:flex; align-items:center; justify-content:space-between; padding:var(--sp-2) var(--sp-5) var(--sp-3); flex-shrink:0; }
   .sheet-body{ overflow-y:auto; padding:0 var(--sp-5) var(--sp-6); flex:1; min-height:0; }
   @media (min-width:640px){
     .sheet-backdrop{ align-items:center; }
-    .sheet{ border-radius:var(--r-xl); max-height:80vh; animation:sheetInDesktop .3s var(--ease-spring); touch-action:auto; }
+    .sheet{ border-radius:var(--r-xl); max-height:80vh; animation:sheetInDesktop .2s var(--ease-out-smooth); touch-action:auto; }
     .sheet-handle{ display:none; }
   }
+  .sheet-body > *{ flex-shrink:0; }
+  .sheet{ max-height:92dvh; }
+  .sidebar{ height:100dvh; }
+  body{ padding-left:env(safe-area-inset-left,0px); padding-right:env(safe-area-inset-right,0px); }
   @media (prefers-reduced-motion: reduce){
     .sheet, .sheet-backdrop{ animation:fadeIn .001ms linear !important; }
   }
 
   /* ── Responsive shell ─────────────────────── */
   @media (max-width:879px){
-    .sidebar{ position:fixed; left:0; top:0; height:100vh; z-index:41; transform:translateX(-100%); transition:transform .36s var(--ease-out-smooth); width:272px; box-shadow:var(--shadow-md); }
+    .sidebar{ position:fixed; left:0; top:0; height:100vh; z-index:41; transform:translateX(-100%); transition:transform .25s var(--ease-drawer); width:272px; box-shadow:var(--shadow-md); }
     .sidebar.open{ transform:translateX(0); }
     .hamburger-btn{ display:flex !important; }
     .topbar-brand{ display:flex !important; }
@@ -286,9 +294,30 @@
      one line without crowding — stack them instead of letting the
      search pill shrink to an unreadable sliver. */
   @media (max-width:460px){
+    .topbar2-right .search-pill{ max-width:none; }
+  }
+  @media (max-width:879px){
+    .topbar-brand{ display:none !important; }
+    .stat-grid{ grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-top:4px; }
+    .stat-grid .stat-card-btn{ flex-direction:column; gap:4px; padding:10px 4px; text-align:center; }
+    .stat-label{ font-size:11px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .stat-grid .stat-card-btn > div:last-child{ width:100%; }
+    .grid{ grid-template-columns:minmax(0,1fr); gap:10px; }
+    .proj-card-btn{ flex-direction:row; align-items:center; justify-content:flex-start; min-height:0; padding:12px 52px 12px 12px; }
+    .proj-card-btn > :nth-child(2){ flex:1; }
+    .proj-card-btn > :nth-child(3){ width:auto !important; flex-shrink:0; }
+    .proj-card-btn > :nth-child(3) span + span{ display:none; }
+    .search-pill{ min-width:0; }
+    .section-head{ margin:22px 0 2px; }
+  }
+  @media (max-width:460px){
     .topbar2{ flex-wrap:wrap; row-gap:12px; }
     .topbar2-right{ width:100%; }
-    .topbar2-right .search-pill{ max-width:none; }
+    .topbar2.home{ flex-wrap:nowrap; gap:10px; }
+    /* hidden visually, still read by screen readers */
+    .topbar2.home .t-display{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .topbar2.home > div:first-child{ flex:none; }
+    .topbar2.home .topbar2-right{ flex:1; width:auto; min-width:0; }
   }
   @media (min-width:880px){
     .mobile-fab{ display:none !important; }
@@ -445,12 +474,6 @@ function timeAgo(iso) {
   const d = Math.floor(h / 24); if (d < 7) return `${d}d ago`;
   return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
-function greeting() {
-  const h = new Date().getHours();
-  if (h < 12) return "Good morning";
-  if (h < 18) return "Good afternoon";
-  return "Good evening";
-}
 function useLocalPref(key, initial) {
   const [v, setV] = useState(() => { try { const s = localStorage.getItem(key); return s === null ? initial : JSON.parse(s); } catch (e) { return initial; } });
   const set = useCallback((next) => { setV(next); try { localStorage.setItem(key, JSON.stringify(next)); } catch (e) {} }, [key]);
@@ -474,6 +497,39 @@ function parseHash() {
 }
 function buildShareUrl(hash) {
   return window.location.origin + window.location.pathname + window.location.search + "#" + hash;
+}
+
+/* ── Backend: Google Apps Script. URL + key live only on this device ── */
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwxZx9o5A0xQfH509K2qkpBFLo4mPLr0T8i98DGadS_rMPZGiai8HwAQx5ewWBF7xTH/exec";
+// PRIVATE FILE: anyone who can read this key can read and change your data.
+const SECRET_KEY = "ed759f64bc0d4295982b5108c4f09f6caeeba728c5664c43b39d163cba194f81";
+const CACHE_KEY = "ap-cache";
+function readStore(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+function writeStore(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+async function api(config, action, payload) {
+  let data;
+  try {
+    // A plain string body keeps this a "simple" request, which Apps Script needs (no CORS preflight).
+    const res = await fetch(config.url, { method: "POST", body: JSON.stringify({ ...payload, action, key: config.key }) });
+    data = await res.json();
+  } catch (e) { throw new Error("Couldn't reach your script. Check your internet and the URL."); }
+  if (!data.ok) throw new Error(data.error);
+  return data;
+}
+/* Returns an http(s) URL, or "" for anything else (javascript:, data:, junk). */
+function safeUrl(raw) {
+  let v = (raw || "").trim();
+  if (!v) return "";
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(v)) v = "https://" + v;
+  try { const u = new URL(v); return /^https?:$/.test(u.protocol) && u.hostname.includes(".") ? u.href : ""; } catch (e) { return ""; }
+}
+function toBase64(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result.split(",")[1]);
+    r.onerror = () => reject(new Error("Couldn't read that file"));
+    r.readAsDataURL(file);
+  });
 }
 
 /* ── Sheet: bottom sheet (mobile) / centered panel (desktop), with
@@ -575,9 +631,9 @@ function AddItemSheet({ onClose, onSaveLink, onSaveNote, onSaveFile, uploading }
     if (!title.trim()) return;
     if (type === "note") onSaveNote({ title: title.trim(), body });
     else if (type === "pdf") { if (file) onSaveFile({ title: title.trim(), file }); }
-    else onSaveLink({ title: title.trim(), url: url.trim(), type });
+    else onSaveLink({ title: title.trim(), url: safeUrl(url), type });
   }
-  const canSave = title.trim() && (type !== "pdf" || file) && (type === "note" || type === "pdf" || url.trim());
+  const canSave = title.trim() && (type !== "pdf" || file) && (type === "note" || type === "pdf" || safeUrl(url));
 
   return <Sheet onClose={onClose} labelledBy="add-item-h">
     <div className="sheet-head"><h2 id="add-item-h" className="t-title">Add to project</h2>
@@ -598,6 +654,7 @@ function AddItemSheet({ onClose, onSaveLink, onSaveNote, onSaveFile, uploading }
       {(type === "figma" || type === "slides") && <>
         <input className="field" placeholder={type === "figma" ? "Figma share link" : "Link to your slides (Google Slides, PowerPoint Online, Canva…)"} value={url} onChange={e => setUrl(e.target.value)} />
         <p className="t-body" style={{ color: "var(--muted-foreground)", margin: 0, fontSize: 12 }}>Opens in a new tab when tapped — {type === "figma" ? "Figma" : "slide"} files can't be stored in-app.</p>
+        {url.trim() && !safeUrl(url) && <p className="t-body" role="alert" style={{ margin: 0, fontSize: 12 }}>That doesn't look like a web link.</p>}
       </>}
 
       {type === "pdf" && <>
@@ -616,11 +673,35 @@ function AddItemSheet({ onClose, onSaveLink, onSaveNote, onSaveFile, uploading }
 }
 
 /* ── Item viewer ──────────────────────────────────────────────── */
-function ItemViewer({ item, project, onClose, onDelete, onSaveNote, onOpenProject, onShare, hideProjectChip }) {
+function ItemViewer({ item, project, config, onClose, onDelete, onSaveNote, onOpenProject, onShare, hideProjectChip }) {
   const meta = TYPE_META[item.type] || TYPE_META.note;
-  const [editing, setEditing] = useState(false);
-  const [body, setBody] = useState(item.body || "");
+  const draftKey = "ap-draft-" + item.id;
+  const [draft] = useState(() => readStore(draftKey));
+  const [editing, setEditing] = useState(draft !== null);
+  const [body, setBody] = useState(draft !== null ? draft : (item.body || ""));
+  const [confirming, setConfirming] = useState(false);
+  const [pdf, setPdf] = useState({ url: "", error: "" });
   const isEmbed = item.type === "pdf";
+  const link = safeUrl(item.url);
+
+  function edit(value) { setBody(value); writeStore(draftKey, value); }
+  async function save() {
+    if (await onSaveNote(body)) { writeStore(draftKey, null); setEditing(false); }
+  }
+  useEffect(() => {
+    if (!isEmbed) return;
+    let url = "", gone = false;
+    api(config, "file", { id: item.assetId }).then(d => {
+      if (gone) return;
+      const bytes = Uint8Array.from(atob(d.base64), c => c.charCodeAt(0));
+      url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+      setPdf({ url, error: "" });
+    }).catch(e => !gone && setPdf({ url: "", error: e.message }));
+    return () => { gone = true; if (url) URL.revokeObjectURL(url); };
+  }, [item.id]);
+
+  if (confirming) return <ConfirmSheet title="Delete item?" body={`"${item.title}" will be removed. This can't be undone.`}
+    onConfirm={() => { writeStore(draftKey, null); onDelete(); }} onClose={() => setConfirming(false)} />;
 
   return <Sheet onClose={onClose} labelledBy="viewer-h">
     <div className="sheet-head">
@@ -635,26 +716,31 @@ function ItemViewer({ item, project, onClose, onDelete, onSaveNote, onOpenProjec
       </div>
       <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
         {item.type === "note" && (editing
-          ? <IconBtn name="check" label="Save note" onClick={() => { onSaveNote(body); setEditing(false); }} />
-          : <IconBtn name="edit" label="Edit note" onClick={() => setEditing(true)} />)}
+          ? <IconBtn name="check" label="Save note" onClick={save} />
+          : <IconBtn name="edit" label="Edit note" onClick={() => { setBody(item.body || ""); setEditing(true); }} />)}
         <IconBtn name="share" label="Share" onClick={() => onShare(item)} />
-        <IconBtn name="trash" label="Delete" onClick={onDelete} />
+        <IconBtn name="trash" label="Delete" onClick={() => setConfirming(true)} />
         <IconBtn name="x" label="Close" onClick={onClose} />
       </div>
     </div>
     <div className="sheet-body" style={isEmbed ? { padding: 0, flex: 1, display: "flex" } : undefined}>
       {item.type === "note" && (editing
-        ? <textarea autoFocus className="field" rows={12} value={body} onChange={e => setBody(e.target.value)} style={{ resize: "vertical" }} />
+        ? <textarea autoFocus className="field" rows={12} value={body} onChange={e => edit(e.target.value)} style={{ resize: "vertical" }} />
         : <p className="t-body" style={{ whiteSpace: "pre-wrap", margin: 0 }}>{item.body || <span style={{ color: "var(--muted-foreground)" }}>No content yet — tap the pencil to write one.</span>}</p>)}
 
-      {item.type === "pdf" && <iframe title={item.title} src={item.assetUrl} style={{ width: "100%", minHeight: "60vh", border: "none", borderRadius: "0 0 var(--r-xl) var(--r-xl)" }} />}
+      {isEmbed && (pdf.url
+        ? <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+          <a href={pdf.url} download={item.title + ".pdf"} className="see-all" style={{ justifyContent: "center", padding: 10 }}>Download PDF</a>
+          <iframe title={item.title} src={pdf.url} style={{ width: "100%", minHeight: "60vh", border: "none" }} />
+        </div>
+        : <p className="t-body" style={{ flex: 1, textAlign: "center", padding: "var(--sp-8)", color: "var(--muted-foreground)" }}>{pdf.error || "Loading PDF…"}</p>)}
 
       {(item.type === "figma" || item.type === "slides") && <div style={{ display: "flex", flexDirection: "column", gap: 12, alignItems: "center", textAlign: "center", padding: "var(--sp-6) 0" }}>
         <div className="proj-glyph" style={{ width: 56, height: 56, borderRadius: 18, ...tintStyle(meta.color) }}><Icon name={meta.icon} size={26} /></div>
-        <p className="t-body" style={{ color: "var(--muted-foreground)", margin: 0, wordBreak: "break-all" }}>{item.url}</p>
-        <a href={item.url} target="_blank" rel="noopener noreferrer" className="btn-primary press-lg" style={{ textDecoration: "none", width: "auto", padding: "12px 22px" }}>
+        <p className="t-body" style={{ color: "var(--muted-foreground)", margin: 0, wordBreak: "break-all" }}>{link || "This link isn't a valid web address."}</p>
+        {link && <a href={link} target="_blank" rel="noopener noreferrer" className="btn-primary press-lg" style={{ textDecoration: "none", width: "auto", padding: "12px 22px" }}>
           <Icon name="externalLink" size={16} /> Open {meta.label}
-        </a>
+        </a>}
       </div>}
     </div>
   </Sheet>;
@@ -839,11 +925,6 @@ function Overview({ query, projects, items, counts, projectsById, onOpenProject,
   const recentItems = items.slice(0, 6);
 
   return <div className="page-in">
-    <h1 className="t-display">{greeting()}</h1>
-    <p className="t-body" style={{ color: "var(--muted-foreground)", marginTop: 4 }}>
-      {projects.length} project{projects.length === 1 ? "" : "s"} · {items.length} item{items.length === 1 ? "" : "s"} across your library.
-    </p>
-
     <div className="stat-grid">
       {LIBRARY_NAV.map((n, i) => <StatCard key={n.key} icon={n.icon} label={n.label} count={counts[n.key] || 0} index={i} color={n.color} onClick={() => onSelectView(n.key)} />)}
     </div>
@@ -892,7 +973,7 @@ function ProjectCardLite({ p, count, index, onOpen, onShare }) {
 }
 
 /* ── Projects view (full grid, search, kebab menu) ───────────── */
-function ProjectsView({ query, projects, items, degraded, onOpenProject, openMenuId, onToggleMenu, onRename, onDelete, onShare, onNewProject }) {
+function ProjectsView({ query, projects, items, onOpenProject, openMenuId, onToggleMenu, onRename, onDelete, onShare, onNewProject }) {
   const [yearFilter, setYearFilter] = useState("all");
   const hasYears = useMemo(() => projects.some(p => p.year), [projects]);
   const filtered = useMemo(() => {
@@ -903,7 +984,6 @@ function ProjectsView({ query, projects, items, degraded, onOpenProject, openMen
   }, [projects, query, yearFilter]);
 
   return <div className="page-in">
-    {degraded && <div className="banner">Running without saved storage right now — projects you add will disappear on reload.</div>}
     {hasYears && <div className="chip-row">
       <button className={`chip-link ${yearFilter === "all" ? "active-chip" : ""}`} onClick={() => setYearFilter("all")}>All years</button>
       {YEARS.map(y => <button key={y} className={`chip-link ${yearFilter === y ? "active-chip" : ""}`} onClick={() => setYearFilter(y)}>{y}</button>)}
@@ -954,14 +1034,14 @@ function StatCardStatic({ icon, label, count, color }) {
 }
 
 /* ── Profile page ─────────────────────────────────────────────── */
-function ProfilePage({ name, onNameChange, dark, onToggleDark, projectCount, itemCount, counts, degraded }) {
+function ProfilePage({ name, onNameChange, dark, onToggleDark, projectCount, itemCount, counts }) {
   return <div className="page-in" style={{ maxWidth: 560 }}>
     <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
       <div className="avatar-lg">{initials(name)}</div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <input className="field" value={name} onChange={e => onNameChange(e.target.value)} placeholder="Your name"
           style={{ fontSize: 16, fontWeight: 650, padding: "11px 14px" }} />
-        <div className="t-label" style={{ marginTop: 7 }}>{degraded ? "Local profile — stored on this device" : "Synced to this artifact"}</div>
+        <div className="t-label" style={{ marginTop: 7 }}>Name is stored on this device</div>
       </div>
     </div>
 
@@ -982,6 +1062,7 @@ function ProfilePage({ name, onNameChange, dark, onToggleDark, projectCount, ite
         <button className={dark ? "active" : ""} onClick={() => !dark && onToggleDark()}><Icon name="moon" size={16} />Dark</button>
       </div>
     </div>
+
   </div>;
 }
 
@@ -994,13 +1075,13 @@ function ProjectDetail({ project, items, onBack, onAddItem, onOpenItem, onDelete
       <div style={{ flex: 1, minWidth: 0 }}>
         <div className="t-title" style={ellipsis}>{project.title}</div>
         {project.subject && <div className="t-label" style={{ marginTop: 1 }}>{project.subject}</div>}
-        <ProjectBadges p={project} />
       </div>
       <IconBtn name="share" label="Share project" onClick={() => onShare(project)} />
       <IconBtn name="trash" label="Delete project" onClick={() => setConfirmDelete(true)} />
     </div>
 
-    <div className="container" style={{ paddingTop: "var(--sp-4)" }}>
+    <div className="container" style={{ paddingTop: "var(--sp-2)" }}>
+      <div style={{ marginBottom: 8 }}><ProjectBadges p={project} /></div>
       {items.length === 0
         ? <div className="empty"><Icon name="folder" size={30} style={{ opacity: .35 }} /><p className="t-body" style={{ marginTop: 10 }}>Nothing here yet. Add a Figma link, a note, a PDF, or your slides.</p></div>
         : <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
@@ -1030,14 +1111,14 @@ function ProjectDetail({ project, items, onBack, onAddItem, onOpenItem, onDelete
 
 /* ── App ──────────────────────────────────────────────────────── */
 function App() {
-  const [dark, setDark] = useLocalPref("ap-dark", false);
+  const [dark, setDark] = useLocalPref("ap-dark", window.matchMedia("(prefers-color-scheme: dark)").matches);
   const [profileName, setProfileName] = useLocalPref("ap-profile-name", "You");
-  const [ready, setReady] = useState(false);
-  const dbRef = useRef(null), assetsRef = useRef(null);
-  const [degraded, setDegraded] = useState(false);
-
-  const [projects, setProjects] = useState([]);
-  const [items, setItems] = useState([]); // ALL items, app-wide
+  const config = useMemo(() => ({ url: SCRIPT_URL, key: SECRET_KEY }), []);
+  const [data, setData] = useState(() => readStore(CACHE_KEY) || { projects: [], items: [] });
+  const { projects, items } = data;
+  const [syncing, setSyncing] = useState(false);
+  const [syncError, setSyncError] = useState("");
+  const [saving, setSaving] = useState(false);
   const [selected, setSelected] = useState(null); // project id (full-screen detail)
   const [view, setView] = useState("overview"); // overview | projects | figma | note | pdf | slides
   const [query, setQuery] = useState("");
@@ -1049,14 +1130,14 @@ function App() {
   const [confirmDeleteProject, setConfirmDeleteProject] = useState(null); // project id
   const [addingItem, setAddingItem] = useState(false);
   const [viewingItem, setViewingItem] = useState(null);
-  const [uploading, setUploading] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [toast, setToast] = useState(null); // { id, text }
 
-  const localRef = useRef({ projects: [], items: [] });
   const toastIdRef = useRef(0);
-  const hashProjectHandled = useRef(false);
-  const hashItemHandled = useRef(false);
+  const linkHandled = useRef(false);
+  const version = useRef(0); // stops a slow refresh from overwriting a newer save
+  const dataRef = useRef(data);
+  dataRef.current = data;
 
   const pushToast = useCallback((text) => {
     toastIdRef.current += 1;
@@ -1075,58 +1156,59 @@ function App() {
   const shareItem = useCallback((it) => shareLink(`item/${it.id}`, it.title), [shareLink]);
   const drawerMounted = useDelayedMount(sidebarOpen, 300);
 
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const db = typeof window.claude !== "undefined" ? await window.claude.use("db") : null;
-      const assets = typeof window.claude !== "undefined" ? await window.claude.use("assets") : null;
-      if (cancelled) return;
-      dbRef.current = db; assetsRef.current = assets;
-      setDegraded(!db);
-      setReady(true);
-    })();
-    return () => { cancelled = true; };
+  const apply = useCallback((res) => {
+    const next = { projects: res.projects, items: res.items };
+    writeStore(CACHE_KEY, next);
+    setData(next);
+    setViewingItem(v => v ? next.items.find(i => i.id === v.id) || null : null);
+    setSyncError("");
   }, []);
 
-  // Resolves a #project/<id> or #item/<id> link once, the first time
-  // that collection's data becomes available — so opening a shared
-  // link lands directly on the right project or item instead of the
-  // overview.
-  function resolveProjectHash(list) {
-    if (hashProjectHandled.current) return;
-    const h = parseHash();
-    if (h.type === "project" && list.some(p => p.id === h.id)) { hashProjectHandled.current = true; setSelected(h.id); }
-  }
-  function resolveItemHash(list) {
-    if (hashItemHandled.current) return;
-    const h = parseHash();
-    if (h.type === "item") {
-      const it = list.find(i => i.id === h.id);
-      if (it) { hashItemHandled.current = true; setViewingItem(it); }
-    }
+  const refresh = useCallback(async () => {
+    if (!config) return;
+    const mine = ++version.current;
+    setSyncing(true);
+    try { const res = await api(config, "list"); if (mine === version.current) apply(res); }
+    catch (e) { if (mine === version.current) setSyncError(e.message); }
+    finally { setSyncing(false); }
+  }, [config, apply]);
+
+  // Load on open, and again whenever you come back to the tab (picks up changes from other devices).
+  useEffect(() => {
+    refresh();
+    const onShow = () => { if (document.visibilityState === "visible") refresh(); };
+    document.addEventListener("visibilitychange", onShow);
+    return () => document.removeEventListener("visibilitychange", onShow);
+  }, [refresh]);
+
+  // Every write goes through here: blocks double taps, reports failures, returns true on success.
+  async function write(action, payload) {
+    version.current++;
+    setSaving(true);
+    try { apply(await api(config, action, payload)); return true; }
+    catch (e) { pushToast("Not saved: " + e.message); return false; }
+    finally { setSaving(false); }
   }
 
+  // Open a shared #project/ or #item/ link once its data is available.
   useEffect(() => {
-    if (!ready) return;
-    const db = dbRef.current;
-    if (!db) { setProjects(localRef.current.projects); resolveProjectHash(localRef.current.projects); return; }
-    const unsub = db.collection("projects").orderBy("createdAt", "desc").onSnapshot(
-      snap => { const list = snap.docs.map(d => ({ id: d.id, ...d.data() })); setProjects(list); resolveProjectHash(list); },
-      () => {}
-    );
-    return () => unsub && unsub();
-  }, [ready]);
+    if (linkHandled.current || !config) return;
+    const h = parseHash();
+    if (h.type === "project" && projects.some(p => p.id === h.id)) { linkHandled.current = true; setSelected(h.id); }
+    const it = h.type === "item" && items.find(i => i.id === h.id);
+    if (it) { linkHandled.current = true; setViewingItem(it); }
+  }, [data, config]);
 
+  // Phone / browser Back button.
   useEffect(() => {
-    if (!ready) return;
-    const db = dbRef.current;
-    if (!db) { setItems(localRef.current.items); resolveItemHash(localRef.current.items); return; }
-    const unsub = db.collection("items").orderBy("createdAt", "desc").onSnapshot(
-      snap => { const list = snap.docs.map(d => ({ id: d.id, ...d.data() })); setItems(list); resolveItemHash(list); },
-      () => {}
-    );
-    return () => unsub && unsub();
-  }, [ready]);
+    const onPop = (e) => {
+      const s = e.state || {};
+      setSelected(s.p || null);
+      setViewingItem(dataRef.current.items.find(i => i.id === s.i) || null);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
 
   useEffect(() => {
     // Always set an explicit value — never remove the attribute. With
@@ -1168,123 +1250,67 @@ function App() {
   function now() { return new Date().toISOString(); }
 
   function selectView(v) { setView(v); setQuery(""); setSidebarOpen(false); }
+  const home = () => window.location.pathname + window.location.search;
   function openProject(id) {
+    linkHandled.current = true;
     setSelected(id); setSidebarOpen(false); setViewingItem(null);
-    history.replaceState(null, "", "#project/" + id);
+    history.pushState({ app: true, p: id }, "", "#project/" + id);
   }
-  function closeProject() {
-    setSelected(null);
-    history.replaceState(null, "", window.location.pathname + window.location.search);
+  function openItem(it) {
+    linkHandled.current = true;
+    setViewingItem(it);
+    history.pushState({ app: true, p: selected, i: it.id }, "", "#item/" + it.id);
   }
-
-  async function createProject({ title, subject, year, semester, dueDate }) {
-    const db = dbRef.current;
-    const rec = { title, subject, year: year || "", semester: semester || "", dueDate: dueDate || "", createdAt: now() };
-    if (db) { await db.collection("projects").add(rec); }
-    else {
-      const p = { id: "p" + Date.now(), ...rec };
-      localRef.current.projects = [p, ...localRef.current.projects];
-      setProjects([...localRef.current.projects]);
-    }
-    setAddingProject(false);
+  function goBack() {
+    if (history.state && history.state.app) { history.back(); return; }
+    // Arrived through a shared link: there is no earlier page of ours to go back to.
+    if (viewingItem) { setViewingItem(null); history.replaceState(null, "", selected ? "#project/" + selected : home()); }
+    else { setSelected(null); history.replaceState(null, "", home()); }
   }
 
-  async function saveProjectEdit(id, patch) {
-    const db = dbRef.current;
-    if (db) { await db.collection("projects").doc(id).update(patch); }
-    else {
-      localRef.current.projects = localRef.current.projects.map(p => p.id === id ? { ...p, ...patch } : p);
-      setProjects([...localRef.current.projects]);
-    }
-    setEditingProject(null);
+  async function handleSaveProject({ id, title, subject, year, semester, dueDate }) {
+    const rec = { title, subject, year: year || "", semester: semester || "", dueDate: dueDate || "" };
+    const ok = id ? await write("update", { col: "projects", id, patch: rec })
+      : await write("add", { col: "projects", rec: { ...rec, createdAt: now() } });
+    if (ok) { setAddingProject(false); setEditingProject(null); }
   }
-
-  function handleSaveProject(data) {
-    if (data.id) saveProjectEdit(data.id, { title: data.title, subject: data.subject, year: data.year || "", semester: data.semester || "", dueDate: data.dueDate || "" });
-    else createProject(data);
-  }
-
   async function deleteProjectById(id) {
-    const db = dbRef.current, assets = assetsRef.current;
-    if (db) {
-      const snap = await db.collection("items").where("projectId", "==", id).get();
-      for (const d of snap.docs) {
-        const data = d.data();
-        if (data.assetId && assets) { try { await assets.delete(data.assetId); } catch (e) {} }
-        await d.ref.delete();
-      }
-      await db.collection("projects").doc(id).delete();
-    } else {
-      localRef.current.items = localRef.current.items.filter(i => i.projectId !== id);
-      localRef.current.projects = localRef.current.projects.filter(p => p.id !== id);
-      setItems([...localRef.current.items]); setProjects([...localRef.current.projects]);
-    }
-    if (selected === id) setSelected(null);
+    if (!await write("remove", { col: "projects", id })) return;
     setConfirmDeleteProject(null);
+    if (selected === id) { setSelected(null); history.replaceState(null, "", home()); }
   }
-
-  async function addLinkItem({ title, url, type }) {
-    const rec = { projectId: selected, type, title, url, createdAt: now() };
-    const db = dbRef.current;
-    if (db) await db.collection("items").add(rec);
-    else { const it = { id: "i" + Date.now(), ...rec }; localRef.current.items = [it, ...localRef.current.items]; setItems([...localRef.current.items]); }
-    setAddingItem(false);
+  async function addItem(rec) {
+    if (await write("add", { col: "items", rec: { projectId: selected, ...rec, createdAt: now() } })) setAddingItem(false);
   }
-  async function addNoteItem({ title, body }) {
-    const rec = { projectId: selected, type: "note", title, body, createdAt: now() };
-    const db = dbRef.current;
-    if (db) await db.collection("items").add(rec);
-    else { const it = { id: "i" + Date.now(), ...rec }; localRef.current.items = [it, ...localRef.current.items]; setItems([...localRef.current.items]); }
-    setAddingItem(false);
-  }
+  const addLinkItem = ({ title, url, type }) => addItem({ type, title, url });
+  const addNoteItem = ({ title, body }) => addItem({ type: "note", title, body });
   async function addFileItem({ title, file }) {
-    const db = dbRef.current, assets = assetsRef.current;
-    if (!db || !assets) {
-      const url = URL.createObjectURL(file);
-      const it = { id: "i" + Date.now(), projectId: selected, type: "pdf", title, assetUrl: url, createdAt: now() };
-      localRef.current.items = [it, ...localRef.current.items]; setItems([...localRef.current.items]);
-      setAddingItem(false); return;
-    }
-    setUploading(true);
-    try {
-      const res = await assets.upload(file, { type: "application/pdf" });
-      await db.collection("items").add({ projectId: selected, type: "pdf", title, assetId: res.id, assetUrl: res.url, sizeBytes: res.sizeBytes, createdAt: now() });
-      setAddingItem(false);
-    } finally { setUploading(false); }
+    if (file.size > 10 * 1024 * 1024) { pushToast("PDF must be under 10 MB"); return; }
+    const base64 = await toBase64(file);
+    if (await write("addPdf", { rec: { projectId: selected, type: "pdf", title, createdAt: now() }, base64 })) setAddingItem(false);
   }
   async function deleteItem(it) {
-    const db = dbRef.current, assets = assetsRef.current;
-    if (db) {
-      if (it.assetId && assets) { try { await assets.delete(it.assetId); } catch (e) {} }
-      await db.collection("items").doc(it.id).delete();
-    } else {
-      localRef.current.items = localRef.current.items.filter(i => i.id !== it.id);
-      setItems([...localRef.current.items]);
-    }
-    setViewingItem(null);
+    if (await write("remove", { col: "items", id: it.id })) goBack();
   }
-  async function saveNoteBody(it, body) {
-    const db = dbRef.current;
-    if (db) await db.collection("items").doc(it.id).update({ body, updatedAt: now() });
-    else { localRef.current.items = localRef.current.items.map(i => i.id === it.id ? { ...i, body } : i); setItems([...localRef.current.items]); }
-    setViewingItem(v => v ? { ...v, body } : v);
-  }
+  const saveNoteBody = (it, body) => write("update", { col: "items", id: it.id, patch: { body, updatedAt: now() } });
+  function goToProjectFromViewer(id) { openProject(id); }
 
-  function goToProjectFromViewer(id) { setViewingItem(null); setSelected(id); history.replaceState(null, "", "#project/" + id); }
-  function closeItemViewer() {
-    setViewingItem(null);
-    history.replaceState(null, "", selected ? "#project/" + selected : window.location.pathname + window.location.search);
-  }
+  const overlays = <>
+    {saving && <div className="saving" role="status"><span>Saving…</span></div>}
+    {!saving && syncError && <button className="status" onClick={refresh}>{syncError} Tap to retry</button>}
+    {!saving && !syncError && syncing && <div className="status" role="status" style={{ pointerEvents: "none" }}>Syncing…</div>}
+    {toast && <Toast key={toast.id} text={toast.text} onDone={() => setToast(null)} />}
+  </>;
 
   if (project) {
     return <>
-      <ProjectDetail project={project} items={projectItems} onBack={closeProject}
-        onAddItem={() => setAddingItem(true)} onOpenItem={setViewingItem} onDeleteProject={() => deleteProjectById(project.id)} onShare={shareProject} />
-      {addingItem && <AddItemSheet uploading={uploading} onClose={() => setAddingItem(false)}
+      <ProjectDetail project={project} items={projectItems} onBack={goBack}
+        onAddItem={() => setAddingItem(true)} onOpenItem={openItem} onDeleteProject={() => deleteProjectById(project.id)} onShare={shareProject} />
+      {addingItem && <AddItemSheet uploading={saving} onClose={() => setAddingItem(false)}
         onSaveLink={addLinkItem} onSaveNote={addNoteItem} onSaveFile={addFileItem} />}
-      {viewingItem && <ItemViewer item={viewingItem} project={project} hideProjectChip onShare={shareItem}
-        onClose={closeItemViewer} onDelete={() => deleteItem(viewingItem)} onSaveNote={(b) => saveNoteBody(viewingItem, b)} />}
-      {toast && <Toast key={toast.id} text={toast.text} onDone={() => setToast(null)} />}
+      {viewingItem && <ItemViewer key={viewingItem.id} config={config} item={viewingItem} project={project} hideProjectChip onShare={shareItem}
+        onClose={goBack} onDelete={() => deleteItem(viewingItem)} onSaveNote={(b) => saveNoteBody(viewingItem, b)} />}
+      {overlays}
     </>;
   }
 
@@ -1295,7 +1321,7 @@ function App() {
       onNewProject={() => { setAddingProject(true); setSidebarOpen(false); }} />
 
     <div className="main">
-      <div className={`topbar2 ${scrolled ? "is-glass glass" : ""}`}>
+      <div className={`topbar2 ${view === "overview" ? "home" : ""} ${scrolled ? "is-glass glass" : ""}`}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
           <button className="btn-icon outline hamburger-btn" aria-label="Open menu" onClick={() => setSidebarOpen(true)}><Icon name="menu" size={17} /></button>
           <div className="topbar-brand"><Logo size={16} /></div>
@@ -1312,16 +1338,16 @@ function App() {
 
       <div className="wide-container">
         {view === "overview" && <Overview query={query} projects={projects} items={items} counts={counts} projectsById={projectsById}
-          onOpenProject={openProject} onOpenItem={setViewingItem} onSelectView={selectView} onNewProject={() => setAddingProject(true)}
+          onOpenProject={openProject} onOpenItem={openItem} onSelectView={selectView} onNewProject={() => setAddingProject(true)}
           onShareProject={shareProject} onShareItem={shareItem} />}
-        {view === "projects" && <ProjectsView query={query} projects={projects} items={items} degraded={degraded}
+        {view === "projects" && <ProjectsView query={query} projects={projects} items={items}
           onOpenProject={openProject} openMenuId={openMenuId}
           onToggleMenu={(id) => setOpenMenuId(cur => cur === id ? null : id)}
           onRename={(p) => { setEditingProject(p); setOpenMenuId(null); }}
           onDelete={(id) => { setConfirmDeleteProject(id); setOpenMenuId(null); }} onShare={shareProject} onNewProject={() => setAddingProject(true)} />}
-        {["figma", "note", "pdf", "slides"].includes(view) && <LibraryView view={view} query={query} items={items} projectsById={projectsById} onOpenItem={setViewingItem} onShareItem={shareItem} />}
+        {["figma", "note", "pdf", "slides"].includes(view) && <LibraryView view={view} query={query} items={items} projectsById={projectsById} onOpenItem={openItem} onShareItem={shareItem} />}
         {view === "profile" && <ProfilePage name={profileName} onNameChange={setProfileName} dark={dark} onToggleDark={() => setDark(!dark)}
-          projectCount={projects.length} itemCount={items.length} counts={counts} degraded={degraded} />}
+          projectCount={projects.length} itemCount={items.length} counts={counts} />}
       </div>
     </div>
 
@@ -1335,10 +1361,10 @@ function App() {
     {confirmDeleteProject && <ConfirmSheet title="Delete project?"
       body={`"${(projectsById[confirmDeleteProject] || {}).title || "This project"}" and everything in it will be removed. This can't be undone.`}
       onConfirm={() => deleteProjectById(confirmDeleteProject)} onClose={() => setConfirmDeleteProject(null)} />}
-    {viewingItem && <ItemViewer item={viewingItem} project={projectsById[viewingItem.projectId]} onShare={shareItem}
-      onOpenProject={goToProjectFromViewer} onClose={closeItemViewer}
+    {viewingItem && <ItemViewer key={viewingItem.id} config={config} item={viewingItem} project={projectsById[viewingItem.projectId]} onShare={shareItem}
+      onOpenProject={goToProjectFromViewer} onClose={goBack}
       onDelete={() => deleteItem(viewingItem)} onSaveNote={(b) => saveNoteBody(viewingItem, b)} />}
-    {toast && <Toast key={toast.id} text={toast.text} onDone={() => setToast(null)} />}
+    {overlays}
   </div>;
 }
 
